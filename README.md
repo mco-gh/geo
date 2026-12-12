@@ -101,3 +101,11 @@ Icons are rendered from `icons/icon.svg` and `build/icons/full-bleed.svg` with
 Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 Projection: [d3-geo](https://d3js.org/d3-geo) and
 [topojson-client](https://github.com/topojson/topojson-client) (ISC).
+
+## License
+
+Code by Marc Cohen is licensed under the [Apache License 2.0](LICENSE). If you
+redistribute it or build on it, keep the [NOTICE](NOTICE) file with your copy, as the
+license requires. I'd also appreciate a credit in your README and on any website or app
+you make from it, such as: *Based on [Geo](https://github.com/mco-gh/geo) by Marc Cohen.*
+Third-party code and data keep their own licenses, as noted above and in `vendor/`.
