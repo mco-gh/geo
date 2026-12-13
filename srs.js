@@ -12,7 +12,7 @@ export const AGAIN = 1, HARD = 2, GOOD = 3, EASY = 4;
 
 export const DEFAULT_SETTINGS = Object.freeze({
   newPerDay: 10,      // new cards introduced per daily session
-  maxReviews: 100,    // cap on due reviews per daily session
+  maxReviews: 25,     // cap on due reviews per daily session
   order: 'mixed',     // 'mixed' | 'known' (best known first) | 'random'
   pace: 1,            // interval multiplier: <1 = see cards more often, >1 = less often
   topics: ['countries', 'water', 'islands', 'land'],  // which kinds of card to study

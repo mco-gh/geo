@@ -1,6 +1,6 @@
 // Offline support: precache the whole app, serve from cache, refresh in the background.
 // Bump VERSION whenever any file below changes.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `geo-${VERSION}`;
 const ASSETS = [
   './',
