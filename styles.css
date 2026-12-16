@@ -400,6 +400,16 @@ main {
   background: var(--surface);
 }
 
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.help-btn {
+  position: relative; display: grid; place-items: center; flex: none;
+  inline-size: 1.75rem; block-size: 1.75rem; padding: 0;
+  border: 1px solid var(--border); border-radius: 50%;
+  background: var(--sunken); color: var(--muted); font-size: 0.9rem; font-weight: 700; line-height: 1;
+  cursor: pointer;
+}
+.help-btn::after { content: ''; position: absolute; inset: -9px; } /* 44px tap target */
+.help-btn:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 12%, var(--sunken)); }
 .mastery-bar { display: flex; block-size: 14px; border-radius: 999px; overflow: hidden; background: var(--sunken); gap: 2px; }
 .mastery-bar span { min-inline-size: 0; background: var(--c); transition: flex-grow 0.4s; }
 .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.4rem 1rem; font-size: 0.9rem; }
@@ -541,6 +551,11 @@ dialog::backdrop { background: rgb(10 8 25 / 0.5); -webkit-backdrop-filter: blur
 .soft-btn.danger { color: var(--again); border-color: color-mix(in srgb, var(--again) 40%, transparent); background: color-mix(in srgb, var(--again) 8%, var(--surface)); }
 .soft-btn.danger.solid { background: var(--again); color: #fff; border-color: transparent; }
 .credit { padding-block-start: 0.4rem; border-block-start: 1px solid var(--border); }
+
+/* Progress chart explanations */
+.help-key { display: grid; gap: 0.8rem; margin: 0; }
+.help-key dt { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.help-key dd { margin: 0.1rem 0 0; padding-inline-start: 1.2rem; text-wrap: pretty; }
 
 /* About dialog */
 .about { gap: 1.15rem; line-height: 1.55; }

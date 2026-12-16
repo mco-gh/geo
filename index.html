@@ -158,7 +158,10 @@
       </dl>
 
       <section class="panel" aria-labelledby="h-mastery">
-        <h2 id="h-mastery">Mastery</h2>
+        <div class="panel-head">
+          <h2 id="h-mastery">Mastery</h2>
+          <button type="button" class="help-btn" command="show-modal" commandfor="help-mastery" aria-label="How to read Mastery"><span aria-hidden="true">?</span></button>
+        </div>
         <div class="mastery-bar" id="mastery-bar" aria-hidden="true"></div>
         <ul class="legend" id="mastery-legend"></ul>
       </section>
@@ -169,7 +172,10 @@
       </section>
 
       <section class="panel" aria-labelledby="h-forecast">
-        <h2 id="h-forecast">Reviews due — next 14 days</h2>
+        <div class="panel-head">
+          <h2 id="h-forecast">Reviews due — next 14 days</h2>
+          <button type="button" class="help-btn" command="show-modal" commandfor="help-forecast" aria-label="How to read Reviews due"><span aria-hidden="true">?</span></button>
+        </div>
         <ol class="forecast" id="forecast"></ol>
       </section>
     </section>
@@ -270,6 +276,56 @@
     </div>
     <form method="dialog" class="dialog-foot">
       <button class="primary-btn">Done</button>
+    </form>
+  </dialog>
+
+  <!-- How to read the Progress charts -->
+  <dialog id="help-mastery" aria-labelledby="help-mastery-title" closedby="any">
+    <header class="dialog-head">
+      <h2 id="help-mastery-title">How to read Mastery</h2>
+    </header>
+    <div class="dialog-body about">
+      <p>The bar is the whole deck, divided by how well you know each card. The longer the green part, the more cards you’ve mastered.</p>
+      <dl class="help-key">
+        <div>
+          <dt><span class="dot b-mature"></span><span>Mastered</span></dt>
+          <dd>You know it well: the gap between reviews has grown to 3 weeks or more.</dd>
+        </div>
+        <div>
+          <dt><span class="dot b-young"></span><span>Young</span></dt>
+          <dd>You remembered it, but the memory is still fresh: the gap between reviews is less than 3 weeks.</dd>
+        </div>
+        <div>
+          <dt><span class="dot b-learning"></span><span>Learning</span></dt>
+          <dd>You rated it Again last time, so it keeps coming back until you remember it.</dd>
+        </div>
+        <div>
+          <dt><span class="dot b-new"></span><span>Not seen</span></dt>
+          <dd>You haven’t studied this card yet.</dd>
+        </div>
+      </dl>
+      <p>Each time you remember a card, its gap gets longer. If you forget it and choose Again, it goes back to Learning, even if it was Mastered.</p>
+    </div>
+    <form method="dialog" class="dialog-foot">
+      <button class="primary-btn" autofocus>Close</button>
+    </form>
+  </dialog>
+
+  <dialog id="help-forecast" aria-labelledby="help-forecast-title" closedby="any">
+    <header class="dialog-head">
+      <h2 id="help-forecast-title">How to read Reviews due</h2>
+    </header>
+    <div class="dialog-body about">
+      <ul>
+        <li>Each bar is one day, starting with today on the left. The number above it is how many cards are due for review that day. No number means none are due. Only the topics you’ve chosen to study are counted.</li>
+        <li>Today’s bar also includes any overdue cards from earlier days. It shrinks as you study.</li>
+        <li>Bar heights are relative to your busiest day, so compare the bars with each other and use the numbers for exact counts.</li>
+        <li>Each card is counted once, on the day of its next review. Later days fill up as you review and learn new cards, so this is a forecast, not a fixed plan.</li>
+        <li>If more are due than your “Maximum reviews per day” setting allows, the rest wait until the next day.</li>
+      </ul>
+    </div>
+    <form method="dialog" class="dialog-foot">
+      <button class="primary-btn" autofocus>Close</button>
     </form>
   </dialog>
 
