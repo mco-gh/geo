@@ -289,8 +289,20 @@ main {
 
 /* ── Maps ── */
 .map { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; stroke-linecap: round; stroke-linejoin: round; }
-.front .map { inline-size: min(100%, 29rem); }
-.map-small { inline-size: min(80%, 20rem); }
+.map-frame { position: relative; inline-size: 100%; }
+.front .map-frame { inline-size: min(100%, 29rem); }
+.map-frame.map-small { inline-size: min(80%, 20rem); }
+.zoom-btn {
+  position: absolute; inset-block-start: 0.5rem; inset-inline-end: 0.5rem;
+  display: grid; place-items: center; inline-size: var(--target); block-size: var(--target); padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.3); border-radius: 50%;
+  background: color-mix(in srgb, var(--card) 85%, transparent); color: #fff; cursor: pointer;
+}
+.zoom-btn[hidden] { display: none; }
+.zoom-btn:hover { background: var(--card); border-color: #fff; }
+.zoom-btn:focus-visible { outline-color: #fff; }
+.zoom-btn svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.zoom-btn:not(.wide) .plus { display: none; }
 .m-sphere { fill: var(--sea); stroke: none; }
 .m-grid { fill: none; stroke: rgb(255 255 255 / 0.07); stroke-width: 0.6; }
 .m-land { fill: var(--land); stroke: none; }
@@ -312,7 +324,7 @@ main {
 .card, dialog { --sea: color-mix(in srgb, var(--card) 72%, #6fa3d6); --land: #eadfc8; --border-line: #b3a283; --hl: #ff7a2f; --hl-edge: #fff4e8; }
 /* Off the card, the map keeps the same palette on its own panel. */
 .preview-map { background: var(--card); padding: 0.75rem; border-radius: var(--radius-lg) var(--radius-lg) 0 0; display: grid; place-items: center; }
-.preview-map .map { inline-size: min(100%, 26rem); }
+.preview-map .map-frame { inline-size: min(100%, 26rem); }
 
 .question { font-size: clamp(1.1rem, 4.5cqi, 1.4rem); font-weight: 600; letter-spacing: -0.01em; }
 .front { justify-content: space-between; padding-block: clamp(2.2rem, 7cqi, 3rem) 2.6rem; }

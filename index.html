@@ -87,12 +87,22 @@
             <div class="card-inner">
               <div class="face front" id="face-front">
                 <span class="badge" id="badge-new" hidden>New</span>
-                <svg class="map" id="map-front" role="img" aria-label="Map with one place highlighted"></svg>
+                <div class="map-frame">
+                  <svg class="map" id="map-front" role="img" aria-label="Map with one place highlighted"></svg>
+                  <button type="button" class="zoom-btn" aria-label="Zoom out" title="Zoom out" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6"/><path class="plus" d="M10.5 7.5v6"/></svg>
+                  </button>
+                </div>
                 <p class="question" id="question"></p>
                 <p class="hint">Tap the card or press Space to reveal</p>
               </div>
               <div class="face back" id="face-back" inert>
-                <svg class="map map-small" id="map-back" aria-hidden="true"></svg>
+                <div class="map-frame map-small">
+                  <svg class="map" id="map-back" aria-hidden="true"></svg>
+                  <button type="button" class="zoom-btn" aria-label="Zoom out" title="Zoom out" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6"/><path class="plus" d="M10.5 7.5v6"/></svg>
+                  </button>
+                </div>
                 <span class="kind" id="kind"></span>
                 <p class="name" id="name"></p>
                 <p class="capital" id="capital" hidden><span class="capital-label">Capital</span> <span id="capital-name"></span></p>
@@ -187,7 +197,12 @@
   <!-- Place preview (from the List) -->
   <dialog id="preview" aria-labelledby="preview-name" closedby="any">
     <div class="preview-map">
-      <svg class="map" id="map-preview" aria-hidden="true"></svg>
+      <div class="map-frame">
+        <svg class="map" id="map-preview" aria-hidden="true"></svg>
+        <button type="button" class="zoom-btn" aria-label="Zoom out" title="Zoom out" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6"/><path class="plus" d="M10.5 7.5v6"/></svg>
+        </button>
+      </div>
     </div>
     <div class="dialog-body preview-body">
       <span class="kind" id="preview-kind"></span>
@@ -345,6 +360,7 @@
           <li>Learn a few new places each day: 10 by default, adjustable in Settings.</li>
           <li>Choose what to study: countries and capitals, oceans, seas and lakes, islands, or mountains, deserts and regions. Mix them or focus on one.</li>
           <li>Choose the order new places come in: Mixed (the default), Best known first, or Random.</li>
+          <li>Zoom out with the button on the map to see where in the world you are, and back in again.</li>
           <li>Review each place just before you’re likely to forget it. This is called spaced repetition: places you know well come back less and less often.</li>
           <li>Rate each card Again, Hard, Good or Easy. Your answer decides when you’ll see it next.</li>
           <li>Browse or search all <span id="about-count">the</span> places in the List, and tap any of them to see it on the map.</li>

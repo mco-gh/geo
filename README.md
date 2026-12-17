@@ -82,7 +82,9 @@ build gives each card a center and an angular radius covering its main parts
 (countries ignore far-flung territories, so France isn't framed with French Guiana).
 The app zooms to fit that radius, never closer than 3°, and never further out than the
 whole globe. Specks of land far out at sea get a wider view (`v`) reaching to the
-nearest sizeable land, so there's a coast to orient by. Anything under 16px, and every
+nearest sizeable land, so there's a coast to orient by. The button on the map (or the
+`-` and `+` keys) zooms out to the whole globe and back; it's hidden on cards that
+already show about that much. Anything under 16px, and every
 strait, gets a ring. Countries, islands and lakes have real outlines and are filled
 solid. Everything else (seas, ranges, deserts, regions, island groups) is an
 approximate area in Natural Earth, so it's drawn as a smoothed outline around a light

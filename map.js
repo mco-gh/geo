@@ -92,20 +92,30 @@ function shapeOf(card) {
   return world.shapes.get(card.id);
 }
 
+const W = 400, H = 300;
+const half = Math.min(W, H) / 2;
+const GLOBE = half * 0.94;   // px: the scale at which the whole globe is in the frame
+
+/** The scale that fits a card's feature into half the frame, leaving context around it. */
+function cardScale(card) {
+  // v: a wider view for specks of land far out at sea, so a coast is in sight.
+  const r = Math.max(MIN_RADIUS, card.v ?? card.r);
+  return Math.max(GLOBE, (half * FIT) / Math.sin((Math.min(r, 89) * Math.PI) / 180));
+}
+
+/** Whether zooming out to the globe shows noticeably more than the card's own view. */
+export const canZoomOut = (card) => cardScale(card) > GLOBE * 1.2;
+
 /**
  * @param {SVGSVGElement} svg
  * @param {object} card     a deck entry: { c: [lon, lat], r: degrees, iso? , id, kind }
- * @param {object} [opts]   { capital: true to mark the capital }
+ * @param {object} [opts]   { capital: true to mark the capital,
+ *                            wide: 0 for the card's own view … 1 for the whole globe }
  */
-export function drawMap(svg, card, { capital = false } = {}) {
+export function drawMap(svg, card, { capital = false, wide = 0 } = {}) {
   if (!world) return;
-  const W = 400, H = 300;
-  const half = Math.min(W, H) / 2;
-  // v: a wider view for specks of land far out at sea, so a coast is in sight.
-  const r = Math.max(MIN_RADIUS, card.v ?? card.r);
-  // Fit the feature's radius into half the frame, leaving context around it; never smaller than the whole globe.
-  const fit = (half * FIT) / Math.sin((Math.min(r, 89) * Math.PI) / 180);
-  const scale = Math.max(half * 0.94, fit);
+  const own = cardScale(card);
+  const scale = own * (GLOBE / own) ** wide;
   const projection = geoOrthographic()
     .rotate([-card.c[0], -card.c[1]])
     .translate([W / 2, H / 2])
@@ -159,7 +169,9 @@ export function drawMap(svg, card, { capital = false } = {}) {
     }
   }
 
-  if (capital && card.capAt && geoDistance(card.capAt, card.c) < Math.PI / 2 - 0.05) {
+  // Zoomed out, the capital's marker would hide all but the largest countries.
+  const across = 2 * scale * Math.sin((Math.min(card.r, 89) * Math.PI) / 180);
+  if (capital && (!wide || across > 45) && card.capAt && geoDistance(card.capAt, card.c) < Math.PI / 2 - 0.05) {
     const [x, y] = projection(card.capAt);
     parts.push(`<g class="m-capital" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="5.5"/><circle r="2.2" class="dot"/></g>`);
   }

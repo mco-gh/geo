@@ -3,7 +3,7 @@ import {
   KEYS, TOPICS, emptyProgress, loadProgress, saveProgress, loadSettings, saveSettings,
   sanitizeProgress, sanitizeSettings, requestPersistence,
 } from './store.js';
-import { loadMap, drawMap } from './map.js';
+import { loadMap, drawMap, canZoomOut } from './map.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -166,6 +166,62 @@ function persist() {
   if (!saveProgress(progress)) toast('Could not save — browser storage is unavailable.');
 }
 
+// ───────── Map zoom ─────────
+/**
+ * Maps of one card that zoom together: from the card's own view out to the whole
+ * globe and back. Each new card starts at its own view.
+ */
+function zoomable(maps) {
+  let card = null, wide = false, at = 0, frame = 0;
+  const buttons = maps.map(({ svg }) => svg.parentElement.querySelector('.zoom-btn'));
+  const draw = (which = maps) => { for (const { svg, capital } of which) drawMap(svg, card, { capital, wide: at }); };
+  const label = () => {
+    for (const btn of buttons) {
+      btn.hidden = !canZoomOut(card);
+      btn.classList.toggle('wide', wide);
+      btn.title = wide ? 'Zoom in' : 'Zoom out';
+      btn.setAttribute('aria-label', btn.title);
+    }
+  };
+  function zoom(out) {
+    if (!card || out === wide || !canZoomOut(card)) return;
+    wide = out;
+    label();
+    cancelAnimationFrame(frame);
+    const from = at, to = out ? 1 : 0;
+    if (reducedMotion.matches) { at = to; draw(); return; }
+    // Animate only the side that's showing; the other catches up at the end. A
+    // device too slow to animate smoothly goes straight to the end.
+    const showing = maps.filter(({ svg }) => !svg.closest('[inert]'));
+    const start = performance.now();
+    let slow = false;
+    const step = (now) => {
+      const t = slow ? 1 : Math.min(1, Math.max(0, (now - start) / 450));
+      at = from + (to - from) * t * t * (3 - 2 * t);
+      if (t === 1) { draw(); return; }
+      const began = performance.now();
+      draw(showing);
+      slow = performance.now() - began > 60;
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+  for (const btn of buttons) {
+    btn.addEventListener('click', (e) => {
+      zoom(!wide);
+      // After a click or tap, let Space go back to revealing the answer.
+      if (e.detail) btn.blur();
+    });
+  }
+  return {
+    zoom,
+    show(next) { cancelAnimationFrame(frame); card = next; wide = false; at = 0; label(); draw(); },
+  };
+}
+
+const studyZoom = zoomable([{ svg: $('map-front') }, { svg: $('map-back'), capital: true }]);
+const previewZoom = zoomable([{ svg: $('map-preview'), capital: true }]);
+
 // ───────── Study view ─────────
 function fillAnswer(card, prefix) {
   $(`${prefix}kind`).textContent = kindName(card);
@@ -196,8 +252,7 @@ function renderStudy() {
   // Reset to the front without animating (which would flash the next answer).
   el.classList.add('instant');
   setFlipped(false);
-  drawMap($('map-front'), card);
-  drawMap($('map-back'), card, { capital: true });
+  studyZoom.show(card);
   $('question').textContent = question(card);
   fillAnswer(card, '');
   $('name').classList.toggle('long', card.name.length > 18);
@@ -322,7 +377,7 @@ const BUCKETS = { new: 'Not seen', learning: 'Learning', young: 'Young', mature:
 
 function openPreview(i) {
   const c = deck[i];
-  drawMap($('map-preview'), c, { capital: true });
+  previewZoom.show(c);
   fillAnswer(c, 'preview-');
   const s = unpack(cardState(i));
   const b = bucket(s);
@@ -548,6 +603,8 @@ function wireEvents() {
     const onButton = control && (control.checkVisibility?.() ?? true);
     if ((e.key === ' ' || e.key === 'Enter') && !flipped && !onButton) { e.preventDefault(); reveal(); }
     else if (flipped && e.key >= '1' && e.key <= '4') { e.preventDefault(); answer(+e.key); }
+    else if (e.key === '-') studyZoom.zoom(true);
+    else if (e.key === '+' || e.key === '=') studyZoom.zoom(false);
     else if (e.key.toLowerCase() === 'z' && undoState) undo();
   });
 
