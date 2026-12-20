@@ -4,28 +4,47 @@ import {
   sanitizeProgress, sanitizeSettings, requestPersistence,
 } from './store.js';
 import { loadMap, drawMap, canZoomOut } from './map.js';
+import { language, languagePicker, locale, num, startLanguage, t, tn } from './i18n.js';
+
+startLanguage('geo:lang');
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const nf = new Intl.NumberFormat('en');
 
-const TOPIC_NAMES = {
-  countries: 'Countries and capitals',
-  water: 'Oceans, seas and lakes',
-  islands: 'Islands',
-  land: 'Mountains, deserts and regions',
+const KINDS = [
+  'country', 'ocean', 'sea', 'gulf', 'bay', 'strait', 'channel', 'estuary', 'lake', 'island', 'islands',
+  'continent', 'mountains', 'desert', 'peninsula', 'region', 'plain', 'plateau', 'basin', 'reef', 'canyon',
+  'valley', 'isthmus', 'wetland', 'delta',
+];
+const topicName = (topic) => t(`topic.${topic}`);
+
+// The cards are in English in deck.json; data/names-fr.json and so on have the other languages.
+const translated = (card) => names[card.id] ?? {};
+const placeName = (card) => translated(card).name ?? card.name;
+const capitalName = (card) => translated(card).cap ?? card.cap ?? '';
+const kindOf = (card) => {
+  const kind = translated(card).kind ?? card.kind;
+  return KINDS.includes(kind) ? kind : 'place';
 };
-const KIND_NAMES = {
-  country: 'Country', ocean: 'Ocean', sea: 'Sea', gulf: 'Gulf', bay: 'Bay', strait: 'Strait',
-  channel: 'Channel', estuary: 'Estuary', lake: 'Lake', island: 'Island', islands: 'Island group',
-  continent: 'Continent', mountains: 'Mountain range', desert: 'Desert', peninsula: 'Peninsula',
-  region: 'Region', plain: 'Plain', plateau: 'Plateau', basin: 'Basin', reef: 'Reef', canyon: 'Canyon',
-  valley: 'Valley', isthmus: 'Isthmus', wetland: 'Wetland', delta: 'Delta',
-};
-const kindName = (card) => KIND_NAMES[card.kind] ?? 'Place';
-const question = (card) => (card.kind === 'islands' ? 'Name these islands' : `Name this ${kindName(card).toLowerCase()}`);
+const kindName = (card) => t(`kind.${kindOf(card)}`);
+const question = (card) => t(`ask.${kindOf(card)}`);
+
+/** Load the place names for the language in use. Without them the names stay in English. */
+async function loadNames() {
+  const lang = language();
+  let found = {};
+  if (lang !== 'en') {
+    try {
+      const res = await fetch(`./data/names-${lang}.json`);
+      if (!res.ok) throw new Error(`names-${lang}.json: ${res.status}`);
+      found = await res.json();
+    } catch (err) { console.error(err); }
+  }
+  if (lang === language()) names = found;
+}
 
 // ───────── State ─────────
+let names = {};            // card id -> { name, cap, note, kind } in this language (none for English)
 let deck = [];             // cards, best known first (data/deck.json)
 let byId = new Map();      // card id -> deck index
 let settings = loadSettings();
@@ -44,7 +63,7 @@ async function init() {
   try {
     const res = await fetch('./data/deck.json');
     if (!res.ok) throw new Error(`deck.json: ${res.status}`);
-    [deck] = await Promise.all([res.json(), loadMap('./data/map.json', './data/shapes.json')]);
+    [deck] = await Promise.all([res.json(), loadMap('./data/map.json', './data/shapes.json'), loadNames()]);
   } catch (err) {
     console.error(err);
     $('load-error').hidden = false;
@@ -52,7 +71,6 @@ async function init() {
   }
   byId = new Map(deck.map((c, i) => [c.id, i]));
   progress = loadProgress();
-  $('about-count').textContent = nf.format(deck.length);
   fillSettingsForm();
   startSession();
   route();
@@ -163,7 +181,7 @@ function undo() {
 }
 
 function persist() {
-  if (!saveProgress(progress)) toast('Could not save — browser storage is unavailable.');
+  if (!saveProgress(progress)) toast(t('msg.storage'));
 }
 
 // ───────── Map zoom ─────────
@@ -179,7 +197,7 @@ function zoomable(maps) {
     for (const btn of buttons) {
       btn.hidden = !canZoomOut(card);
       btn.classList.toggle('wide', wide);
-      btn.title = wide ? 'Zoom in' : 'Zoom out';
+      btn.title = t(wide ? 'zoom.in' : 'zoom.out');
       btn.setAttribute('aria-label', btn.title);
     }
   };
@@ -196,9 +214,9 @@ function zoomable(maps) {
     const start = performance.now();
     let slow = false;
     const step = (now) => {
-      const t = slow ? 1 : Math.min(1, Math.max(0, (now - start) / 450));
-      at = from + (to - from) * t * t * (3 - 2 * t);
-      if (t === 1) { draw(); return; }
+      const x = slow ? 1 : Math.min(1, Math.max(0, (now - start) / 450));
+      at = from + (to - from) * x * x * (3 - 2 * x);
+      if (x === 1) { draw(); return; }
       const began = performance.now();
       draw(showing);
       slow = performance.now() - began > 60;
@@ -215,6 +233,7 @@ function zoomable(maps) {
   }
   return {
     zoom,
+    label() { if (card) label(); },
     show(next) { cancelAnimationFrame(frame); card = next; wide = false; at = 0; label(); draw(); },
   };
 }
@@ -225,10 +244,10 @@ const previewZoom = zoomable([{ svg: $('map-preview'), capital: true }]);
 // ───────── Study view ─────────
 function fillAnswer(card, prefix) {
   $(`${prefix}kind`).textContent = kindName(card);
-  $(`${prefix}name`).textContent = card.name;
+  $(`${prefix}name`).textContent = placeName(card);
   $(`${prefix}capital`).hidden = !card.cap;
-  $(`${prefix}capital-name`).textContent = card.cap ?? '';
-  $(`${prefix}note`).textContent = card.note ?? '';
+  $(`${prefix}capital-name`).textContent = capitalName(card);
+  $(`${prefix}note`).textContent = translated(card).note ?? card.note ?? '';
 }
 
 function renderStudy() {
@@ -255,7 +274,7 @@ function renderStudy() {
   studyZoom.show(card);
   $('question').textContent = question(card);
   fillAnswer(card, '');
-  $('name').classList.toggle('long', card.name.length > 18);
+  $('name').classList.toggle('long', placeName(card).length > 18);
   $('badge-new').hidden = item.kind !== 'new';
   void el.offsetWidth;
   el.classList.remove('instant');
@@ -274,11 +293,10 @@ function renderStudy() {
 }
 
 function fmtInterval(days) {
-  const f = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
-  if (days <= 0) return 'today';
-  if (days < 30) return `${days} d`;
-  if (days < 365) return `${f.format(days / 30)} mo`;
-  return `${f.format(days / 365)} y`;
+  if (days <= 0) return t('gap.today');
+  if (days < 30) return t('gap.days', { n: days });
+  if (days < 365) return t('gap.months', { n: num(days / 30, { maximumFractionDigits: 1 }) });
+  return t('gap.years', { n: num(days / 365, { maximumFractionDigits: 1 }) });
 }
 
 function setFlipped(value) {
@@ -308,11 +326,9 @@ function renderDone() {
   $('done-tomorrow').textContent = tomorrow + Math.min(settings.newPerDay, unseen);
   const extra = Math.min(unseen, Math.max(5, settings.newPerDay));
   $('more').hidden = unseen === 0;
-  $('more').textContent = `Learn ${extra} more new place${extra === 1 ? '' : 's'}`;
+  $('more').textContent = tn('done.more', extra);
   $('more').dataset.extra = extra;
-  $('done-sub').textContent = unseen === 0
-    ? 'You have seen every place in the topics you’re studying! Add a topic in Settings for more.'
-    : 'Nice work. Come back tomorrow to keep your memory fresh.';
+  $('done-sub').textContent = t(unseen === 0 ? 'done.finished' : 'done.sub');
 }
 
 function streak() {
@@ -337,16 +353,14 @@ function renderList() {
     const c = deck[i];
     if (topic !== 'all' && c.topic !== topic) continue;
     if (filter !== 'all' && bucket(unpack(cardState(i))) !== filter) continue;
-    if (q && !fold(`${c.name} ${c.cap ?? ''} ${kindName(c)}`).includes(q)) continue;
+    if (q && !fold(`${placeName(c)} ${capitalName(c)} ${kindName(c)}`).includes(q)) continue;
     listMatches.push(i);
   }
   // Alphabetical reads better than "best known" when browsing.
-  listMatches.sort((a, b) => deck[a].name.localeCompare(deck[b].name, 'en'));
+  listMatches.sort((a, b) => placeName(deck[a]).localeCompare(placeName(deck[b]), locale()));
   listShown = 0;
   $('place-list').replaceChildren();
-  $('list-count').textContent = listMatches.length
-    ? `${nf.format(listMatches.length)} place${listMatches.length === 1 ? '' : 's'}`
-    : 'No places match.';
+  $('list-count').textContent = listMatches.length ? tn('list.count', listMatches.length) : t('list.none');
   appendList();
 }
 
@@ -360,12 +374,12 @@ function appendList() {
     btn.type = 'button';
     btn.dataset.i = i;
     const head = el('span', 'head');
-    head.append(el('span', 'n', c.name), el('span', 'k', kindName(c)));
+    head.append(el('span', 'n', placeName(c)), el('span', 'k', kindName(c)));
     const status = el('span', 'status');
-    status.append(el('span', `dot b-${b}`), el('span', 'label', BUCKETS[b]));
+    status.append(el('span', `dot b-${b}`), el('span', 'label', bucketName(b)));
     head.append(status);
     btn.append(head);
-    if (c.cap) btn.append(el('span', 'cap', `Capital: ${c.cap}`));
+    if (c.cap) btn.append(el('span', 'cap', t('list.capital', { name: capitalName(c) })));
     li.append(btn);
     frag.append(li);
   }
@@ -373,7 +387,7 @@ function appendList() {
   $('place-list').append(frag);
 }
 
-const BUCKETS = { new: 'Not seen', learning: 'Learning', young: 'Young', mature: 'Mastered' };
+const bucketName = (b) => t(`bucket.${b}`);
 
 function openPreview(i) {
   const c = deck[i];
@@ -381,12 +395,12 @@ function openPreview(i) {
   fillAnswer(c, 'preview-');
   const s = unpack(cardState(i));
   const b = bucket(s);
-  let status = BUCKETS[b];
+  let status = bucketName(b);
   if (s && s.i > 0) {
     const days = s.d - today;
-    status += days <= 0 ? ' · due today' : ` · next review in ${fmtInterval(days)}`;
+    status = days <= 0 ? t('preview.due', { status }) : t('preview.next', { status, gap: fmtInterval(days) });
   }
-  if (!active(i)) status += ' · topic paused';
+  if (!active(i)) status = t('preview.off', { status });
   $('preview-status').textContent = status;
   $('preview').showModal();
 }
@@ -401,7 +415,7 @@ function el(tag, className, text) {
 // ───────── Progress view ─────────
 function renderProgress() {
   const counts = { new: 0, learning: 0, young: 0, mature: 0 };
-  const perTopic = Object.fromEntries(TOPICS.map((t) => [t, { total: 0, learned: 0 }]));
+  const perTopic = Object.fromEntries(TOPICS.map((topic) => [topic, { total: 0, learned: 0 }]));
   const forecast = new Array(14).fill(0);
   deck.forEach((card, i) => {
     const c = unpack(cardState(i));
@@ -415,10 +429,10 @@ function renderProgress() {
     }
   });
   const reviews = Object.values(progress.log).reduce((a, b) => a + b, 0);
-  $('st-streak').textContent = nf.format(streak());
-  $('st-learned').textContent = nf.format(counts.young + counts.mature);
-  $('st-mature').textContent = nf.format(counts.mature);
-  $('st-reviews').textContent = nf.format(reviews);
+  $('st-streak').textContent = num(streak());
+  $('st-learned').textContent = num(counts.young + counts.mature);
+  $('st-mature').textContent = num(counts.mature);
+  $('st-reviews').textContent = num(reviews);
 
   const order = ['mature', 'young', 'learning', 'new'];
   $('mastery-bar').replaceChildren(...order.filter((b) => counts[b]).map((b) => {
@@ -428,36 +442,36 @@ function renderProgress() {
   }));
   $('mastery-legend').replaceChildren(...order.map((b) => {
     const li = el('li');
-    li.append(el('span', `dot b-${b}`), BUCKETS[b], el('b', '', nf.format(counts[b])));
+    li.append(el('span', `dot b-${b}`), bucketName(b), el('b', '', num(counts[b])));
     return li;
   }));
 
-  $('topic-bars').replaceChildren(...TOPICS.map((t) => {
-    const { total, learned } = perTopic[t];
+  $('topic-bars').replaceChildren(...TOPICS.map((topic) => {
+    const { total, learned } = perTopic[topic];
     const li = el('li');
-    const label = el('span', 'label', TOPIC_NAMES[t]);
-    if (!settings.topics.includes(t)) label.append(el('span', 'paused', 'paused'));
+    const label = el('span', 'label', topicName(topic));
+    if (!settings.topics.includes(topic)) label.append(el('span', 'paused', t('paused')));
     const meter = el('span', 'meter');
     const fill = el('span');
     fill.style.inlineSize = `${(learned / Math.max(1, total)) * 100}%`;
     meter.append(fill);
-    li.append(label, el('b', '', `${nf.format(learned)} / ${nf.format(total)}`), meter);
+    li.append(label, el('b', '', `${num(learned)} / ${num(total)}`), meter);
     return li;
   }));
 
   const peak = Math.max(1, ...forecast);
-  const dayFmt = new Intl.DateTimeFormat('en', { weekday: 'narrow' });
-  const fullFmt = new Intl.DateTimeFormat('en', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dayFmt = new Intl.DateTimeFormat(locale(), { weekday: 'narrow' });
+  const fullFmt = new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
   $('forecast').replaceChildren(...forecast.map((n, k) => {
     const date = dateOfDay(today + k);
     const li = el('li');
     li.setAttribute('aria-label', `${fullFmt.format(date)}: ${n}`);
     const col = el('span', 'col');
     col.style.setProperty('--v', n / peak);
-    const num = el('span', 'n', n || '');
+    const count = el('span', 'n', n || '');
     const day = el('span', 'day', dayFmt.format(date));
-    num.ariaHidden = day.ariaHidden = 'true';
-    li.append(num, col, day);
+    count.ariaHidden = day.ariaHidden = 'true';
+    li.append(count, col, day);
     return li;
   }));
 }
@@ -502,28 +516,29 @@ function syncSchemeControl() {
 }
 
 function updateSchemeLabel() {
-  $('scheme-system').textContent = `System (currently ${darkQuery.matches ? 'dark' : 'light'})`;
+  $('scheme-system').textContent = t(darkQuery.matches ? 'scheme.nowDark' : 'scheme.nowLight');
 }
 
 // ───────── Settings ─────────
 function fillSettingsForm() {
   if (!$('topic-checks').children.length) {
-    const counts = Object.fromEntries(TOPICS.map((t) => [t, deck.filter((c) => c.topic === t).length]));
-    $('topic-checks').replaceChildren(...TOPICS.map((t) => {
+    const counts = Object.fromEntries(TOPICS.map((topic) => [topic, deck.filter((c) => c.topic === topic).length]));
+    $('topic-checks').replaceChildren(...TOPICS.map((topic) => {
       const label = el('label', 'check');
       const input = el('input');
       input.type = 'checkbox';
       input.name = 'topic';
-      input.value = t;
-      label.append(input, el('span', '', TOPIC_NAMES[t]), el('small', '', counts[t] ? nf.format(counts[t]) : ''));
+      input.value = topic;
+      label.append(input, el('span'), el('small', '', counts[topic] ? num(counts[topic]) : ''));
       return label;
     }));
-    $('topic-filter').append(...TOPICS.map((t) => {
-      const o = el('option', '', TOPIC_NAMES[t]);
-      o.value = t;
+    $('topic-filter').append(...TOPICS.map((topic) => {
+      const o = el('option');
+      o.value = topic;
       return o;
     }));
   }
+  nameTopics();
   for (const input of document.querySelectorAll('input[name="topic"]')) input.checked = settings.topics.includes(input.value);
   $('newPerDay').value = settings.newPerDay;
   $('maxReviews').value = settings.maxReviews;
@@ -533,9 +548,16 @@ function fillSettingsForm() {
   updateSchemeLabel();
 }
 
+/** The topics' names in Settings and in the List's menu, and the number of cards in About. */
+function nameTopics() {
+  for (const input of document.querySelectorAll('input[name="topic"]')) input.nextElementSibling.textContent = topicName(input.value);
+  for (const o of $('topic-filter').options) if (o.value !== 'all') o.textContent = topicName(o.value);
+  $('about-count').textContent = num(deck.length);
+}
+
 function updateSettings(patch) {
   settings = sanitizeSettings({ ...settings, ...patch });
-  if (!saveSettings(settings)) toast('Could not save — browser storage is unavailable.');
+  if (!saveSettings(settings)) toast(t('msg.storage'));
 }
 
 function exportBackup() {
@@ -548,7 +570,7 @@ function exportBackup() {
   a.download = `geo-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast('Backup downloaded.');
+  toast(t('msg.exported'));
 }
 
 async function importBackup(file) {
@@ -562,9 +584,9 @@ async function importBackup(file) {
       fillSettingsForm();
     }
     refreshAll();
-    toast('Backup restored.');
+    toast(t('msg.imported'));
   } catch {
-    toast('That file is not a valid backup.');
+    toast(t('msg.importBad'));
   }
 }
 
@@ -626,7 +648,7 @@ function wireEvents() {
     const chosen = [...document.querySelectorAll('input[name="topic"]:checked')].map((i) => i.value);
     if (!chosen.length) {
       e.target.checked = true;
-      toast('Keep at least one topic.');
+      toast(t('msg.oneTopic'));
       return;
     }
     updateSettings({ topics: chosen });
@@ -659,7 +681,19 @@ function wireEvents() {
     progress = emptyProgress();
     persist();
     refreshAll();
-    toast('Progress erased.');
+    toast(t('msg.reset'));
+  });
+
+  languagePicker($('lang'), async () => {
+    updateSchemeLabel();
+    if (!deck.length) return;
+    await loadNames();
+    nameTopics();
+    studyZoom.label();
+    const wasFlipped = flipped;
+    renderStudy();
+    if (wasFlipped) reveal();
+    route();
   });
 
   // Stay in sync with other tabs, and roll over to a new day while left open.
@@ -736,18 +770,18 @@ function wireInstall() {
     try {
       if (supportsWebInstall) {
         await navigator.install();
-        toast('App installed.');
+        toast(t('msg.installed'));
         button.hidden = true;
       } else if (deferredPrompt) {
         const promptEvent = deferredPrompt;
         deferredPrompt = undefined;
         await promptEvent.prompt();
         const { outcome } = await promptEvent.userChoice;
-        toast(outcome === 'accepted' ? 'App installed.' : 'Installation was cancelled.');
+        toast(outcome === 'accepted' ? t('msg.installed') : t('msg.installCancelled'));
         if (!deferredPrompt) button.hidden = true;
       }
     } catch (error) {
-      if (error.name === 'AbortError') toast('Installation was cancelled.');
+      if (error.name === 'AbortError') toast(t('msg.installCancelled'));
       else console.error(error);
     } finally {
       button.removeAttribute('aria-disabled');

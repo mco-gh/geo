@@ -12,7 +12,7 @@ map). 580 cards in four topics the learner can switch on and off:
 | Mountains, deserts and regions | 130 | continents, ranges, deserts, peninsulas, plains, basins, deltas… |
 
 A sibling of [Words](https://github.com/mco-gh/words): the same scheduler, layout and
-behavior, English only, in its own "Atlas" color scheme. A fully static,
+behavior, in English, French, Spanish and German, in its own "Atlas" color scheme. A fully static,
 offline-capable progressive web app: no server code, no login, all progress in the
 browser's localStorage.
 
@@ -42,6 +42,8 @@ developing, unregister it (DevTools → Application) or reloads may show old fil
 | `map.js` | draws a card's map: an orthographic globe turned and zoomed to the place |
 | `vendor/geo.js` | d3-geo and topojson-client, bundled (see below) |
 | `data/deck.json` | the cards, best known first, with framing and capital coordinates |
+| `data/names-fr.json`, `-es`, `-de` | the cards' names, capitals and notes in the other languages, by card id |
+| `languages/`, `i18n.js` | the rest of the text, and what puts it on the page |
 | `data/map.json` | base map: every country and the larger lakes (TopoJSON) |
 | `data/shapes.json` | shapes for the non-country cards (delta-encoded, 0.01°) |
 | `build/` | the sources for everything in `data/` and `vendor/` |
@@ -57,6 +59,11 @@ countries the capital. Then rebuild:
 
     cd build && npm install && cd ..
     node build/build.mjs <folder of Natural Earth GeoJSON>
+
+Then add the names in the other languages to `data/names-*.json`, and run
+`node build/check-names.mjs`, which finds missing ones. `kind` there is only for places a
+language sorts differently (the Bay of Bengal is a *golfe* in French). For the rest of the
+text, `node build/check-i18n.mjs` does the same.
 
 The folder needs these files from
 [natural-earth-vector/geojson](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson):

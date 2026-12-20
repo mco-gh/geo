@@ -610,3 +610,11 @@ dialog::backdrop { background: rgb(10 8 25 / 0.5); -webkit-backdrop-filter: blur
 .credit-links { display: flex; flex-wrap: wrap; column-gap: 0.9em; }
 .apps-link { display: block; inline-size: fit-content; margin-block-start: 0.15rem; white-space: nowrap; }
 .apps-link svg { display: inline; inline-size: 1.05em; block-size: 1.05em; margin-inline-end: 0.25em; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Language ---- */
+/* Set by index.html until i18n.js has put the page into the reader's language. If it never
+   does, show the English after all. */
+.translating body { visibility: hidden; animation: reveal 0s 2s forwards; }
+@keyframes reveal { to { visibility: visible; } }
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+.lang-row select { min-block-size: 44px; padding: 0 0.7rem; border: 1px solid light-dark(#8b8798, #7b7690); border-radius: 12px; background: light-dark(#fff, #25222f); color: light-dark(#222, #f3f1f8); font: inherit; font-weight: 500; }

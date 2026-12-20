@@ -1,17 +1,25 @@
 // Offline support: precache the whole app, serve from cache, refresh in the background.
 // Bump VERSION whenever any file below changes.
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = `geo-${VERSION}`;
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './i18n.js',
+  './languages/en.js',
+  './languages/fr.js',
+  './languages/es.js',
+  './languages/de.js',
   './srs.js',
   './store.js',
   './map.js',
   './vendor/geo.js',
   './data/deck.json',
+  './data/names-fr.json',
+  './data/names-es.json',
+  './data/names-de.json',
   './data/map.json',
   './data/shapes.json',
   './manifest.webmanifest',
