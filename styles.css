@@ -607,5 +607,6 @@ dialog::backdrop { background: rgb(10 8 25 / 0.5); -webkit-backdrop-filter: blur
 .copyright { margin: 0; padding: 2rem 1rem 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
 
 /* Back to the list of all of Marc's apps, on its own line under the credit. */
+.credit-links { display: flex; flex-wrap: wrap; column-gap: 0.9em; }
 .apps-link { display: block; inline-size: fit-content; margin-block-start: 0.15rem; white-space: nowrap; }
 .apps-link svg { display: inline; inline-size: 1.05em; block-size: 1.05em; margin-inline-end: 0.25em; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
