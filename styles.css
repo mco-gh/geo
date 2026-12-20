@@ -149,6 +149,8 @@ a { color: var(--accent); }
 }
 .icon-btn:hover { background: var(--sunken); }
 .icon-btn:active { scale: 0.94; }
+a.icon-btn { color: inherit; }
+.icon-btn .gh { fill: currentColor; stroke: none; }
 
 /* Tab bar: bottom on phones, centered pill in the header on wider screens */
 .tabs {
