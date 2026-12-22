@@ -300,6 +300,8 @@ main {
   border: 1px solid rgb(255 255 255 / 0.3); border-radius: 50%;
   background: color-mix(in srgb, var(--card) 85%, transparent); color: #fff; cursor: pointer;
 }
+/* An invisible margin that also takes taps, so a near miss doesn't flip the card. */
+.zoom-btn::after { content: ''; position: absolute; inset: -1.25rem; border-radius: 1.25rem; }
 .zoom-btn[hidden] { display: none; }
 .zoom-btn:hover { background: var(--card); border-color: #fff; }
 .zoom-btn:focus-visible { outline-color: #fff; }
