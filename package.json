@@ -1,0 +1,12 @@
+{
+  "name": "geo",
+  "private": true,
+  "description": "Tests for the Geo flashcard app. The app itself has no dependencies or build step.",
+  "scripts": {
+    "test": "playwright test",
+    "test:watch-browser": "playwright test --headed --workers=1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
