@@ -20,11 +20,11 @@ browser's localStorage.
 
 Published at https://mco.dev/geo/. This repo is mounted in
 [mco-gh/mco.dev](https://github.com/mco-gh/mco.dev) (a Hugo site) as a git submodule
-at `static/geo`, so **everything in this repo is public** at `https://mco.dev/geo/...`.
+at `apps/geo`, so **everything in this repo is public** at `https://mco.dev/geo/...`.
 
 ## Run it locally
 
-From a checkout of mco.dev, serve the site's `static/` folder so URLs match production:
+From a checkout of mco.dev, serve the site's `apps/` folder so URLs match production:
 
     python3 -m http.server 4174 --directory static
 
