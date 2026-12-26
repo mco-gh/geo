@@ -6,7 +6,7 @@
   --surface-l: #fffdf9;   --surface-d: #1e1a16;
   --sunken-l: #ede5d7;    --sunken-d: #2a251f;
   --text-l: #2b2118;      --text-d: #f6efe5;
-  --muted-l: #7a6a59;     --muted-d: #b5a691;
+  --muted-l: #706050;     --muted-d: #b5a691;
   --border-l: #e3d8c5;    --border-d: #3a3229;
   --accent-l: #c2410c;    --accent-d: #fb8c4e;
   --on-accent-l: #ffffff; --on-accent-d: #2b1306;
@@ -170,7 +170,7 @@ a.icon-btn { color: inherit; }
   color: var(--muted); text-decoration: none; font-size: 0.75rem; font-weight: 600;
   transition: color 0.15s, background-color 0.15s;
 }
-.tabs a[aria-current="page"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.tabs a[aria-current="page"] { color: color-mix(in srgb, var(--accent) 88%, var(--text)); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 main {
   inline-size: min(100%, 46rem);
@@ -565,7 +565,7 @@ dialog::backdrop { background: rgb(10 8 25 / 0.5); -webkit-backdrop-filter: blur
 }
 .soft-btn:hover { background: color-mix(in srgb, var(--accent) 12%, var(--sunken)); }
 .soft-btn.danger { color: var(--again); border-color: color-mix(in srgb, var(--again) 40%, transparent); background: color-mix(in srgb, var(--again) 8%, var(--surface)); }
-.soft-btn.danger.solid { background: var(--again); color: #fff; border-color: transparent; }
+.soft-btn.danger.solid { background: #c9343a; color: #fff; border-color: transparent; }
 .credit { padding-block-start: 0.4rem; border-block-start: 1px solid var(--border); }
 
 /* Progress chart explanations */
@@ -610,7 +610,7 @@ dialog::backdrop { background: rgb(10 8 25 / 0.5); -webkit-backdrop-filter: blur
 
 /* Back to the list of all of Marc's apps, on its own line under the credit. */
 .credit-links { display: flex; flex-wrap: wrap; column-gap: 0.9em; }
-.apps-link { display: block; inline-size: fit-content; margin-block-start: 0.15rem; white-space: nowrap; }
+.apps-link { display: flex; align-items: center; min-block-size: 24px; inline-size: fit-content; white-space: nowrap; }
 .apps-link svg { display: inline; inline-size: 1.05em; block-size: 1.05em; margin-inline-end: 0.25em; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- Language ---- */
